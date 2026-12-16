@@ -51,7 +51,47 @@ public class Main {
         System.out.println("Pixel (500,500): red = " + red + ", NIR = " + nir);
         float[][] n2019 = ndvi(r2019);
         System.out.println("NDVI at (500,500): " + n2019[500][500]);
+        Raster r2025 = readBands("data/sundarbans_2025.tif");
+        float[][] n2025 = ndvi(r2025);
+        compare(n2019, n2025);
     }
+    static void compare(float[][] before, float[][] after){
+        int forest2019 = 0;
+        int forest2025 = 0;
+        int loss = 0;
+        int gain = 0;
+        int height = before.length;
+        int width = before[0].length;
+        for(int y = 0; y<height; y++){
+            for(int x = 0; x<width; x++){
+
+                float a = before[y][x];
+                float b = after[y][x];
+
+                if((Float.isNaN(a)) || Float.isNaN(b)){
+                    continue;
+                }
+
+                if(a > 0.5){
+                    forest2019++;
+                }
+                if(b > 0.5){
+                    forest2025++;
+                }
+                if(a > 0.5 && b < 0.3){
+                    loss++;
+                }
+                if(a < 0.3 && b > 0.5){
+                    gain++;
+                }
+            }
+        }
+        System.out.printf("Forest 2019: %.0f ha%n", forest2019 * 0.01);
+        System.out.printf("Forest 2025: %.0f ha%n", forest2025 * 0.01);
+        System.out.printf("Loss: %.1f ha%n", loss * 0.01);
+        System.out.printf("Gain: %.1f ha%n", gain * 0.01);
+    }
+
 
 }
 
