@@ -18,10 +18,11 @@ public class Main {
         SatelliteImage img2025 = new SatelliteImage("data/sundarbans_2025.tif");
         float[][] n2025 = NdviCalculator.calculate(img2025);
 
-        compare(n2019, n2025);
+        ChangeResult result = compare(n2019, n2025);
+        System.out.println(result);
         saveChangeMap(n2019, n2025, "change_map.png");
     }
-    static void compare(float[][] before, float[][] after){
+    static ChangeResult compare(float[][] before, float[][] after){
         int forest2019 = 0;
         int forest2025 = 0;
         int loss = 0;
@@ -52,10 +53,7 @@ public class Main {
                 }
             }
         }
-        System.out.printf("Forest 2019: %.0f ha%n", forest2019 * 0.01);
-        System.out.printf("Forest 2025: %.0f ha%n", forest2025 * 0.01);
-        System.out.printf("Loss: %.1f ha%n", loss * 0.01);
-        System.out.printf("Gain: %.1f ha%n", gain * 0.01);
+        return new ChangeResult(forest2019 * 0.01, forest2025 * 0.01, loss * 0.01, gain * 0.01);
     }
     static void saveChangeMap(float[][] before, float[][] after, String path)throws IOException{
         int height = before.length;
