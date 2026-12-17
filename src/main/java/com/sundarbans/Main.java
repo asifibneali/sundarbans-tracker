@@ -41,6 +41,10 @@ public class Main {
     }
 
     public static void main(String[] args) throws IOException {
+        SatelliteImage test = new SatelliteImage("data/sundarbans_2019.tif");
+        System.out.println("Class test: " + test.getWidth() + " x " + test.getHeight()
+                + ", red = " + test.getRed(500, 500) + ", NIR = " + test.getNir(500, 500));
+
         Raster r2019 = readBands("data/sundarbans_2019.tif");
 
         System.out.println("Width:  " + r2019.getWidth());
