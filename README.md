@@ -1,8 +1,8 @@
 # Sundarbans Mangrove Change Tracker
 
-A Java program that measures mangrove forest change in the Sundarbans, Bangladesh, using free Sentinel-2 satellite imagery.
+A Java web app that measures mangrove forest change in the Sundarbans, Bangladesh, using free Sentinel-2 satellite imagery, and shows the results on an interactive map.
 
-![Change map: red = loss, yellow = gain, green = stable forest, blue = water](change_map.png)
+![Web dashboard: results panel and change map over satellite imagery](docs/dashboard.png)
 
 ## Results (study area: ~11,400 ha at the northern forest edge, dry season 2019 vs 2025)
 
@@ -23,6 +23,14 @@ A Java program that measures mangrove forest change in the Sundarbans, Banglades
 2. **Vegetation index:** for every pixel, the program calculates NDVI = (NIR − Red) / (NIR + Red). Chlorophyll absorbs red light while leaf structure reflects near-infrared, so dense forest scores high (~0.7–0.85) and water scores below zero.
 3. **Change detection:** a pixel counts as **loss** if it was forest in 2019 (NDVI > 0.5) and is clearly not forest in 2025 (NDVI < 0.3). Each pixel covers 10 × 10 m = 0.01 ha.
 4. **Patch detection:** touching loss pixels are grouped into patches using breadth-first search (BFS) with 8-way connectivity, to find how many separate areas were lost and how large each one is.
+5. **Web dashboard:** a Spring Boot server exposes the results through a REST API, and a Leaflet map overlays the change map on satellite imagery at its real-world location.
+
+## API
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/result` | Forest before/after, loss and gain in hectares |
+| `GET /api/patches` | Number of loss patches and size of the largest |
 
 ## Project structure
 
@@ -31,32 +39,35 @@ A Java program that measures mangrove forest change in the Sundarbans, Banglades
 | `SatelliteImage` | Loads a GeoTIFF and gives access to its red and near-infrared bands |
 | `NdviCalculator` | Converts an image into a grid of NDVI values |
 | `ChangeDetector` | Compares two years: counts change, builds the loss mask, draws the change map |
-| `ChangeResult` | Record holding the results (forest before/after, loss, gain) |
 | `PatchFinder` | Finds connected loss patches using BFS |
-| `Main` | Runs the full analysis |
+| `ChangeResult`, `PatchStats` | Records holding the results, returned as JSON by the API |
+| `ResultController` | REST endpoints for the web dashboard |
+| `SundarbansApplication` | Starts the Spring Boot web server |
+| `Main` | Runs the analysis in the console and saves the change map |
 
 ## Tech
 
-Java 25 · Maven · TwelveMonkeys ImageIO (BigTIFF support) · Google Earth Engine (data export) · Sentinel-2 L2A imagery (Copernicus)
+Java 25 · Spring Boot · Maven · Leaflet · TwelveMonkeys ImageIO (BigTIFF support) · Google Earth Engine (data export) · Sentinel-2 L2A imagery (Copernicus)
 
 ## Running it
 
 1. Export the two images from Google Earth Engine as `data/sundarbans_2019.tif` and `data/sundarbans_2025.tif` (bands B2, B3, B4, B8; 10 m; EPSG:32645). The data files are not included in this repository.
-2. Open the project in IntelliJ IDEA and run `Main`.
-3. Results print to the console, and the map is saved as `change_map.png`.
+2. Open the project in IntelliJ IDEA and run `Main` to print the results and generate the change map.
+3. Run `SundarbansApplication` and open http://localhost:8080 for the web dashboard.
 
 ## Limitations
 
 - Thresholds (0.5 / 0.3) are fixed rules, not calibrated against field data.
 - Tides change how much water sits under the mangrove canopy, which can affect NDVI.
 - The analysis covers one ~10 × 11 km area and two dates.
+- The change map is on a UTM grid while the web map uses latitude/longitude, so the overlay can be offset by up to ~75 m at its edges.
 
 ## Next steps
 
+- Before/after slider comparing the 2019 and 2025 satellite images
 - Separate riverbank erosion from human clearing
-- A web dashboard (Spring Boot + interactive map with a before/after slider)
 - Automatic image download for any date range and area
 
 ---
 
-*Built as a learning project, with the help of Claude (AI)*
+*Built as a learning project, with Claude (AI) as a tutor for guidance and code review.*
