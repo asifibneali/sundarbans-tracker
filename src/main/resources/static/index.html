@@ -26,10 +26,15 @@
     <h1>Sundarbans Mangrove Tracker</h1>
     <div class="sub">Forest change, Jan–Feb 2019 vs 2025 · Sentinel-2</div>
 
+    <!-- Results from /api/result -->
     <div class="stat"><div class="label">Forest 2019</div><div class="value" id="before">…</div></div>
     <div class="stat"><div class="label">Forest 2025</div><div class="value" id="after">…</div></div>
     <div class="stat loss"><div class="label">Forest loss</div><div class="value" id="loss">…</div></div>
     <div class="stat"><div class="label">Forest gain</div><div class="value" id="gain">…</div></div>
+
+    <!-- Results from /api/patches -->
+    <div class="stat"><div class="label">Loss patches</div><div class="value" id="patchCount">…</div></div>
+    <div class="stat"><div class="label">Largest loss patch</div><div class="value" id="largest">…</div></div>
 
     <div class="legend">
         <div><span class="swatch" style="background:#2F6B3A"></span>Stable forest</div>
@@ -62,7 +67,7 @@
         overlay.setOpacity(e.target.value);
     });
 
-    // 3. Fetch your numbers from the Java API and show them
+    // 3. Fetch the forest change results from the Java API
     fetch('/api/result')
         .then(response => response.json())
         .then(r => {
@@ -70,6 +75,14 @@
             document.getElementById('after').textContent  = Math.round(r.forestAfterHa).toLocaleString() + ' ha';
             document.getElementById('loss').textContent   = r.lossHa.toFixed(1) + ' ha';
             document.getElementById('gain').textContent   = r.gainHa.toFixed(1) + ' ha';
+        });
+
+    // 4. Fetch the patch results from the Java API
+    fetch('/api/patches')
+        .then(response => response.json())
+        .then(p => {
+            document.getElementById('patchCount').textContent = p.count;
+            document.getElementById('largest').textContent = p.largestHa.toFixed(2) + ' ha';
         });
 </script>
 </body>
