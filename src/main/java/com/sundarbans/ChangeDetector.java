@@ -44,23 +44,23 @@ public class ChangeDetector {
         int height = before.length;
         int width = before[0].length;
 
-        BufferedImage img = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        BufferedImage img = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 float a = before[y][x];
                 float b = after[y][x];
                 if (Float.isNaN(a) || Float.isNaN(b)) {
-                    img.setRGB(x, y, 0x000000);
+                    img.setRGB(x, y, 0x00000000);
                 } else if (a > 0.5 && b < 0.3) {
-                    img.setRGB(x, y, 0xE0262F);
+                    img.setRGB(x, y, 0xFFE0262F);
                 } else if (a < 0.3 && b > 0.5) {
-                    img.setRGB(x, y, 0xF2B51B);
+                    img.setRGB(x, y, 0xFFF2B51B);
                 } else if (a > 0.5 && b > 0.5) {
-                    img.setRGB(x, y, 0x2F6B3A);
+                    img.setRGB(x, y, 0xFF2F6B3A);
                 } else if (a < 0) {
-                    img.setRGB(x, y, 0x7FA7C9);
+                    img.setRGB(x, y, 0xFF7FA7C9);
                 } else {
-                    img.setRGB(x, y, 0xD9D4C7);
+                    img.setRGB(x, y, 0xFFD9D4C7);
                 }
             }
         }

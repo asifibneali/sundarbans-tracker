@@ -18,7 +18,8 @@ public class Main {
 
         ChangeResult result = ChangeDetector.compare(n2019, n2025);
         System.out.println(result);
-        ChangeDetector.saveChangeMap(n2019, n2025, "change_map.png");
+        ChangeDetector.saveChangeMap(n2019, n2025, "src/main/resources/static/change_map.png");
+
         boolean[][] mask = ChangeDetector.lossMask(n2019, n2025);
         List<Integer> patches = PatchFinder.findPatchSizes(mask);
         System.out.println("Loss patches: " + patches.size());
