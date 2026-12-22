@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sundarbans Mangrove Tracker</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        body { margin: 0; font-family: system-ui, sans-serif; display: flex; height: 100vh; }
+        #panel { width: 320px; padding: 20px; background: #f7f5f0; overflow-y: auto; box-sizing: border-box; }
+        #map { flex: 1; }
+        h1 { font-size: 20px; margin: 0 0 4px; }
+        .sub { color: #666; font-size: 13px; margin-bottom: 20px; }
+        .stat { background: white; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+        .stat .label { font-size: 12px; color: #666; }
+        .stat .value { font-size: 24px; font-weight: 600; }
+        .loss .value { color: #c81e27; }
+        .legend div { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 4px 0; }
+        .swatch { width: 14px; height: 14px; border-radius: 3px; }
+        label { font-size: 13px; display: block; margin-top: 20px; }
+        input[type=range] { width: 100%; }
+    </style>
+</head>
+<body>
+<div id="panel">
+    <h1>Sundarbans Mangrove Tracker</h1>
+    <div class="sub">Forest change, Jan–Feb 2019 vs 2025 · Sentinel-2</div>
+
+    <div class="stat"><div class="label">Forest 2019</div><div class="value" id="before">…</div></div>
+    <div class="stat"><div class="label">Forest 2025</div><div class="value" id="after">…</div></div>
+    <div class="stat loss"><div class="label">Forest loss</div><div class="value" id="loss">…</div></div>
+    <div class="stat"><div class="label">Forest gain</div><div class="value" id="gain">…</div></div>
+
+    <div class="legend">
+        <div><span class="swatch" style="background:#2F6B3A"></span>Stable forest</div>
+        <div><span class="swatch" style="background:#E0262F"></span>Loss</div>
+        <div><span class="swatch" style="background:#F2B51B"></span>Gain</div>
+        <div><span class="swatch" style="background:#7FA7C9"></span>Water</div>
+        <div><span class="swatch" style="background:#D9D4C7"></span>Other</div>
+    </div>
+
+    <label>Change map opacity
+        <input type="range" id="opacity" min="0" max="1" step="0.05" value="0.8">
+    </label>
+</div>
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    // 1. The map, centred on the study area, with satellite photos underneath
+    const map = L.map('map').setView([22.20, 89.22], 12);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Imagery © Esri', maxZoom: 18
+    }).addTo(map);
+
+    // 2. Your change map, placed at its real location (corners in latitude/longitude)
+    const bounds = [[22.14926, 89.16921], [22.25073, 89.27081]];
+    const overlay = L.imageOverlay('change_map.png', bounds, { opacity: 0.8 }).addTo(map);
+    map.fitBounds(bounds);
+
+    document.getElementById('opacity').addEventListener('input', e => {
+        overlay.setOpacity(e.target.value);
+    });
+
+    // 3. Fetch your numbers from the Java API and show them
+    fetch('/api/result')
+        .then(response => response.json())
+        .then(r => {
+            document.getElementById('before').textContent = Math.round(r.forestBeforeHa).toLocaleString() + ' ha';
+            document.getElementById('after').textContent  = Math.round(r.forestAfterHa).toLocaleString() + ' ha';
+            document.getElementById('loss').textContent   = r.lossHa.toFixed(1) + ' ha';
+            document.getElementById('gain').textContent   = r.gainHa.toFixed(1) + ' ha';
+        });
+</script>
+</body>
+</html>
