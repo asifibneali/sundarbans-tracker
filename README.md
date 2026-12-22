@@ -70,4 +70,4 @@ Java 25 · Spring Boot · Maven · Leaflet · TwelveMonkeys ImageIO (BigTIFF sup
 
 ---
 
-*Built as a learning project, with Claude (AI) as a tutor for guidance and code review.*
+*Built as a learning project, with the help of Claude (AI).*
