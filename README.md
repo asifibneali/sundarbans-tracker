@@ -23,7 +23,7 @@ A Java web app that measures mangrove forest change in the Sundarbans, Banglades
 2. **Vegetation index:** for every pixel, the program calculates NDVI = (NIR − Red) / (NIR + Red). Chlorophyll absorbs red light while leaf structure reflects near-infrared, so dense forest scores high (~0.7–0.85) and water scores below zero.
 3. **Change detection:** a pixel counts as **loss** if it was forest in 2019 (NDVI > 0.5) and is clearly not forest in 2025 (NDVI < 0.3). Each pixel covers 10 × 10 m = 0.01 ha.
 4. **Patch detection:** touching loss pixels are grouped into patches using breadth-first search (BFS) with 8-way connectivity, to find how many separate areas were lost and how large each one is.
-5. **Web dashboard:** a Spring Boot server exposes the results through a REST API, and a Leaflet map overlays the change map on satellite imagery at its real-world location.
+5. **Web dashboard:** a Spring Boot server exposes the results through a REST API. A Leaflet map shows the 2019 and 2025 Sentinel-2 images with a before/after slider, and can overlay the change map at its real-world location.
 
 ## API
 
@@ -64,7 +64,7 @@ Java 25 · Spring Boot · Maven · Leaflet · TwelveMonkeys ImageIO (BigTIFF sup
 
 ## Next steps
 
-- Before/after slider comparing the 2019 and 2025 satellite images
+- Put the web app online so it can be used without installing anything
 - Separate riverbank erosion from human clearing
 - Automatic image download for any date range and area
 
