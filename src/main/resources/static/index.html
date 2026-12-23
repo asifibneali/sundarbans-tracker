@@ -8,8 +8,10 @@
     <style>
         body { margin: 0; font-family: system-ui, sans-serif; display: flex; height: 100vh; }
         #panel { width: 320px; padding: 20px; background: #f7f5f0; overflow-y: auto; box-sizing: border-box; }
-        #map { flex: 1; }
+        #mapWrap { flex: 1; position: relative; }
+        #map { position: absolute; inset: 0; }
         h1 { font-size: 20px; margin: 0 0 4px; }
+        h2 { font-size: 14px; margin: 24px 0 8px; }
         .sub { color: #666; font-size: 13px; margin-bottom: 20px; }
         .stat { background: white; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
         .stat .label { font-size: 12px; color: #666; }
@@ -17,8 +19,19 @@
         .loss .value { color: #c81e27; }
         .legend div { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 4px 0; }
         .swatch { width: 14px; height: 14px; border-radius: 3px; }
-        label { font-size: 13px; display: block; margin-top: 20px; }
+        label { font-size: 13px; display: block; margin-top: 12px; }
         input[type=range] { width: 100%; }
+        .ends { display: flex; justify-content: space-between; font-size: 12px; color: #666; }
+
+        /* Divider line and year labels drawn on top of the map */
+        #divider { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px;
+            background: white; box-shadow: 0 0 4px rgba(0,0,0,.6);
+            z-index: 500; pointer-events: none; }
+        .yearTag { position: absolute; top: 12px; z-index: 500; pointer-events: none;
+            background: rgba(0,0,0,.65); color: white; font-size: 13px; font-weight: 600;
+            padding: 4px 10px; border-radius: 4px; }
+        #tag2019 { right: 12px; transform: translateX(-100%); margin-right: 12px; }
+        #tag2025 { left: 12px; margin-left: 12px; }
     </style>
 </head>
 <body>
@@ -36,6 +49,17 @@
     <div class="stat"><div class="label">Loss patches</div><div class="value" id="patchCount">…</div></div>
     <div class="stat"><div class="label">Largest loss patch</div><div class="value" id="largest">…</div></div>
 
+    <h2>Compare years</h2>
+    <label>Drag to move the divider
+        <input type="range" id="split" min="0" max="1" step="0.005" value="0.5">
+    </label>
+    <div class="ends"><span>← more 2019</span><span>more 2025 →</span></div>
+
+    <h2>Change map</h2>
+    <label><input type="checkbox" id="showChange"> Show change map on top</label>
+    <label>Opacity
+        <input type="range" id="opacity" min="0" max="1" step="0.05" value="0.8">
+    </label>
     <div class="legend">
         <div><span class="swatch" style="background:#2F6B3A"></span>Stable forest</div>
         <div><span class="swatch" style="background:#E0262F"></span>Loss</div>
@@ -43,31 +67,72 @@
         <div><span class="swatch" style="background:#7FA7C9"></span>Water</div>
         <div><span class="swatch" style="background:#D9D4C7"></span>Other</div>
     </div>
-
-    <label>Change map opacity
-        <input type="range" id="opacity" min="0" max="1" step="0.05" value="0.8">
-    </label>
 </div>
-<div id="map"></div>
+
+<div id="mapWrap">
+    <div id="map"></div>
+    <div id="divider"></div>
+    <div class="yearTag" id="tag2019">2019</div>
+    <div class="yearTag" id="tag2025">2025</div>
+</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-    // 1. The map, centred on the study area, with satellite photos underneath
+    // 1. The map, with satellite photos underneath
     const map = L.map('map').setView([22.20, 89.22], 12);
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Imagery © Esri', maxZoom: 18
     }).addTo(map);
 
-    // 2. Your change map, placed at its real location (corners in latitude/longitude)
     const bounds = [[22.14926, 89.16921], [22.25073, 89.27081]];
-    const overlay = L.imageOverlay('change_map.png', bounds, { opacity: 0.8 }).addTo(map);
     map.fitBounds(bounds);
 
+    // 2. The two true-colour images. 2025 sits in its own "pane" so it can be clipped.
+    map.createPane('after');
+    map.getPane('after').style.zIndex = 410;
+    L.imageOverlay('true_2019.png', bounds).addTo(map);
+    L.imageOverlay('true_2025.png', bounds, { pane: 'after' }).addTo(map);
+
+    // 3. The change map, in a pane above both photos, hidden until the checkbox is ticked
+    map.createPane('change');
+    map.getPane('change').style.zIndex = 420;
+    const changeLayer = L.imageOverlay('change_map.png', bounds, { pane: 'change', opacity: 0.8 });
+
+    // 4. The swipe: hide the part of the 2025 pane left of the divider
+    let split = 0.5;
+    const divider = document.getElementById('divider');
+    const tag2019 = document.getElementById('tag2019');
+    const tag2025 = document.getElementById('tag2025');
+
+    function updateSwipe() {
+        const size = map.getSize();
+        const x = size.x * split;
+        // convert screen positions to the pane's own coordinates (which move as the map pans)
+        const topLeft = map.containerPointToLayerPoint([x, 0]);
+        const bottomRight = map.containerPointToLayerPoint([size.x, size.y]);
+        map.getPane('after').style.clipPath =
+            `polygon(${topLeft.x}px ${topLeft.y}px, ${bottomRight.x}px ${topLeft.y}px, ` +
+            `${bottomRight.x}px ${bottomRight.y}px, ${topLeft.x}px ${bottomRight.y}px)`;
+        divider.style.left = (split * 100) + '%';
+        tag2019.style.right = ((1 - split) * 100) + '%';
+        tag2025.style.left = (split * 100) + '%';
+    }
+    map.on('move zoomend resize', updateSwipe);
+    document.getElementById('split').addEventListener('input', e => {
+        split = parseFloat(e.target.value);
+        updateSwipe();
+    });
+    updateSwipe();
+
+    // 5. Change map controls
+    document.getElementById('showChange').addEventListener('change', e => {
+        if (e.target.checked) changeLayer.addTo(map); else changeLayer.remove();
+    });
     document.getElementById('opacity').addEventListener('input', e => {
-        overlay.setOpacity(e.target.value);
+        changeLayer.setOpacity(e.target.value);
     });
 
-    // 3. Fetch the forest change results from the Java API
+    // 6. Fetch the results from the Java API
     fetch('/api/result')
         .then(response => response.json())
         .then(r => {
@@ -77,7 +142,6 @@
             document.getElementById('gain').textContent   = r.gainHa.toFixed(1) + ' ha';
         });
 
-    // 4. Fetch the patch results from the Java API
     fetch('/api/patches')
         .then(response => response.json())
         .then(p => {

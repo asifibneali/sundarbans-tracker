@@ -24,6 +24,8 @@ public class Main {
         List<Integer> patches = PatchFinder.findPatchSizes(mask);
         System.out.println("Loss patches: " + patches.size());
         System.out.printf("Largest patch: %.2f ha%n", Collections.max(patches) * 0.01);
+        img2019.saveTrueColour("src/main/resources/static/true_2019.png");
+        img2025.saveTrueColour("src/main/resources/static/true_2025.png");
 
     }
 
