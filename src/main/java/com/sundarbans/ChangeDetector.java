@@ -85,4 +85,25 @@ public class ChangeDetector {
         }
         return mask;
     }
+    public static LossBreakdown classifyLoss(float[][] before, float[][] after){
+        int height = before.length;
+        int width = before[0].length;
+        int toWater = 0;
+        int toLand = 0;
+        for(int y=0 ;y<height;y++){
+            for(int x = 0; x<width;x++){
+                float a = before[y][x];
+                float b = after [y][x];
+                if(a>0.5 && b<0.3){
+                    if(b<0){
+                        toWater++;
+                    }
+                    else{
+                        toLand++;
+                    }
+                }
+            }
+        }
+        return new LossBreakdown(toWater* 0.01, toLand*0.01);
+    }
 }

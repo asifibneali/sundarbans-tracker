@@ -26,6 +26,9 @@ public class Main {
         System.out.printf("Largest patch: %.2f ha%n", Collections.max(patches) * 0.01);
         img2019.saveTrueColour("src/main/resources/static/true_2019.png");
         img2025.saveTrueColour("src/main/resources/static/true_2025.png");
+        LossBreakdown breakdown = ChangeDetector.classifyLoss(n2019, n2025);
+        System.out.printf("Loss to water (erosion): %.2f ha%n", breakdown.toWaterHa());
+        System.out.printf("Loss to land:            %.2f ha%n", breakdown.toLandHa());
 
     }
 

@@ -43,6 +43,8 @@
     <div class="stat"><div class="label">Forest 2019</div><div class="value" id="before">…</div></div>
     <div class="stat"><div class="label">Forest 2025</div><div class="value" id="after">…</div></div>
     <div class="stat loss"><div class="label">Forest loss</div><div class="value" id="loss">…</div></div>
+    <div class="stat"><div class="label">↳ Loss to water (erosion)</div><div class="value" id="toWater">…</div></div>
+    <div class="stat"><div class="label">↳ Loss to land (possible clearing)</div><div class="value" id="toLand">…</div></div>
     <div class="stat"><div class="label">Forest gain</div><div class="value" id="gain">…</div></div>
 
     <!-- Results from /api/patches -->
@@ -147,6 +149,13 @@
         .then(p => {
             document.getElementById('patchCount').textContent = p.count;
             document.getElementById('largest').textContent = p.largestHa.toFixed(2) + ' ha';
+        });
+    // 7. Fetch the loss breakdown
+    fetch('/api/loss-breakdown')
+        .then(response => response.json())
+        .then(b => {
+            document.getElementById('toWater').textContent = b.toWaterHa.toFixed(1) + ' ha';
+            document.getElementById('toLand').textContent  = b.toLandHa.toFixed(1) + ' ha';
         });
 </script>
 </body>
