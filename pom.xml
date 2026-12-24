@@ -17,6 +17,8 @@
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <java.version>25</java.version>
+        <start-class>com.sundarbans.SundarbansApplication</start-class>
     </properties>
 
     <dependencies>

@@ -91,5 +91,5 @@ Java 25 · Spring Boot · Maven · Leaflet · TwelveMonkeys ImageIO (BigTIFF sup
 - Automatic image download for any date range and area
 
 ---
-
+Contains modified Copernicus Sentinel data (2019, 2025).
 *Built as a learning project, with the help of Claude (AI).*
