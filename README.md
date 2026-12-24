@@ -2,6 +2,8 @@
 
 A Java web app that measures mangrove forest change in the Sundarbans, Bangladesh, using free Sentinel-2 satellite imagery, and shows the results on an interactive map with a before/after comparison.
 
+**Live demo:** https://sundarbans-tracker.onrender.com *(free hosting: the first load after a quiet spell can take about a minute)*
+
 ![Web dashboard: results panel and before/after comparison over satellite imagery](docs/dashboard.png)
 
 ## Results
@@ -69,13 +71,19 @@ SatelliteImage · NdviCalculator · ChangeDetector · PatchFinder
 
 ## Tech
 
-Java 25 · Spring Boot · Maven · Leaflet · TwelveMonkeys ImageIO (BigTIFF support) · Google Earth Engine (data export) · Sentinel-2 L2A imagery (Copernicus)
+Java 25 · Spring Boot · Maven · Leaflet · Docker · Render · TwelveMonkeys ImageIO (BigTIFF support) · Google Earth Engine (data export) · Sentinel-2 L2A imagery (Copernicus)
 
-## Running it
+## Running it locally
 
-1. Export the two images from Google Earth Engine as `data/sundarbans_2019.tif` and `data/sundarbans_2025.tif` (bands B2, B3, B4, B8; 10 m; EPSG:32645). The data files are not included in this repository.
-2. Open the project in IntelliJ IDEA and run `Main`. It prints the results and generates the change map and true-colour images used by the web page.
+1. Clone the repository and open it in IntelliJ IDEA. The two satellite images are included in `data/`.
+2. Run `Main` to print the results and regenerate the change map and true-colour images used by the web page.
 3. Run `SundarbansApplication` and open http://localhost:8080 for the web dashboard.
+
+To use a different area or dates, export new images from Google Earth Engine (bands B2, B3, B4, B8; 10 m; EPSG:32645) as `data/sundarbans_2019.tif` and `data/sundarbans_2025.tif`.
+
+## Deployment
+
+The app is packaged with a two-stage `Dockerfile`: a Maven stage builds the JAR, and a slim Java 25 runtime stage runs it together with the data. It is hosted on Render's free tier, which redeploys automatically on every push to `master`. The server reads its port from the `PORT` environment variable (`server.port=${PORT:8080}`), so the same build runs locally and in the cloud.
 
 ## Limitations
 
@@ -83,13 +91,17 @@ Java 25 · Spring Boot · Maven · Leaflet · TwelveMonkeys ImageIO (BigTIFF sup
 - Tides change how much water sits under the mangrove canopy and how much mud is exposed, which affects NDVI and the water/land split.
 - The analysis covers one ~10 × 11 km area and two dates.
 - The images are on a UTM grid while the web map uses latitude/longitude, so overlays can be offset by up to ~75 m at their edges.
+- The free hosting plan sleeps after 15 minutes without visitors, so the first request afterwards is slow.
 
 ## Next steps
 
+- Unit tests (JUnit) for NDVI, change detection and patch finding
+- Yearly analysis from 2019 to 2025 with a loss-per-year chart
 - Refine the classification using distance to water, to separate riverbank mud from inland clearing
-- Put the web app online so it can be used without installing anything
-- Automatic image download for any date range and area
+- Let users choose any area and date range, with automatic image download
 
 ---
+
 Contains modified Copernicus Sentinel data (2019, 2025).
-*Built as a learning project, with the help of Claude (AI).*
+
+*Built as a learning project, with the help of Claude (AI)*
