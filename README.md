@@ -28,7 +28,22 @@ Study area: ~11,400 ha at the northern forest edge · dry season (Jan–Feb) 201
 3. **Change detection:** a pixel counts as **loss** if it was forest in 2019 (NDVI > 0.5) and is clearly not forest in 2025 (NDVI < 0.3). Each pixel covers 10 × 10 m = 0.01 ha.
 4. **Loss classification:** each loss pixel is labelled by what it became. NDVI below 0 in 2025 means it became **water** (erosion); 0 to 0.3 means it became **land** (bare ground, mud or crops).
 5. **Patch detection:** touching loss pixels are grouped into patches using breadth-first search (BFS) with 8-way connectivity, to find how many separate areas were lost and how large each one is.
-6. **Web dashboard:** a Spring Boot server exposes the results through a REST API. A Leaflet map shows the 2019 and 2025 Sentinel-2 images with a before/after slider, and can overlay the change map at its real-world location.
+6. **Web dashboard:** a Spring Boot server runs the full analysis once at startup in a service class, and a REST controller serves the stored results as JSON. A Leaflet map shows the 2019 and 2025 Sentinel-2 images with a before/after slider, and can overlay the change map at its real-world location.
+
+## Architecture
+
+```
+Browser (Leaflet map + stats panel)
+        │  fetch JSON
+        ▼
+ResultController   ── REST endpoints
+        │  asks for results
+        ▼
+AnalysisService    ── runs the analysis once at startup, keeps the results
+        │  uses
+        ▼
+SatelliteImage · NdviCalculator · ChangeDetector · PatchFinder
+```
 
 ## API
 
@@ -47,7 +62,8 @@ Study area: ~11,400 ha at the northern forest edge · dry season (Jan–Feb) 201
 | `ChangeDetector` | Compares two years: counts change, classifies loss, builds the loss mask, draws the change map |
 | `PatchFinder` | Finds connected loss patches using BFS |
 | `ChangeResult`, `PatchStats`, `LossBreakdown` | Records holding the results, returned as JSON by the API |
-| `ResultController` | REST endpoints for the web dashboard |
+| `AnalysisService` | Runs the full analysis once at startup and keeps the results for the API |
+| `ResultController` | REST endpoints for the web dashboard (receives `AnalysisService` via dependency injection) |
 | `SundarbansApplication` | Starts the Spring Boot web server |
 | `Main` | Runs the analysis in the console and generates the map images |
 
@@ -67,11 +83,9 @@ Java 25 · Spring Boot · Maven · Leaflet · TwelveMonkeys ImageIO (BigTIFF sup
 - Tides change how much water sits under the mangrove canopy and how much mud is exposed, which affects NDVI and the water/land split.
 - The analysis covers one ~10 × 11 km area and two dates.
 - The images are on a UTM grid while the web map uses latitude/longitude, so overlays can be offset by up to ~75 m at their edges.
-- The API reloads the satellite images on every request, so responses take a moment.
 
 ## Next steps
 
-- Load the images once at startup instead of on every request
 - Refine the classification using distance to water, to separate riverbank mud from inland clearing
 - Put the web app online so it can be used without installing anything
 - Automatic image download for any date range and area
